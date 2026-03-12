@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartHome Hub</title>
+    <!-- Using FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <nav class="sidebar">
+        <div class="logo">
+          <i class="fa-solid fa-shield-cat"></i> SmartHub
+        </div>
+        <ul class="nav-links">
+            <li class="active" onclick="switchTab('dashboard')"><i class="fa-solid fa-house"></i> Dashboard</li>
+            <li onclick="switchTab('automation')"><i class="fa-solid fa-robot"></i> Automation</li>
+            <li onclick="switchTab('energy')"><i class="fa-solid fa-bolt"></i> Energy</li>
+            <li onclick="switchTab('security')"><i class="fa-solid fa-shield-halved"></i> Security</li>
+            <li onclick="switchTab('living-room')"><i class="fa-solid fa-couch"></i> Living Room</li>
+            <li onclick="switchTab('bedroom')"><i class="fa-solid fa-bed"></i> Bedroom </li>
+            <li onclick="switchTab('kitchen')"><i class="fa-solid fa-utensils"></i> Kitchen</li>
+            <li onclick="switchTab('bathroom')"><i class="fa-solid fa-shower"></i> Bathroom</li>
+            <li onclick="switchTab('garage')"><i class="fa-solid fa-car"></i> Garage</li>
+        </ul>
+        <div class="user-profile" onclick="switchTab('auth-section')" style="cursor: pointer;">
+    <div class="avatar">BK</div>
+    <span>Bhavesh Kute</span>
+</div>
+
+<section id="auth-section" class="view-section">
+    <div class="card auth-container" style="max-width: 400px; margin: 50px auto; padding: 30px;">
+        <div id="login-form">
+    <h3>Welcome Back</h3>
+    <input type="text" id="login-name" placeholder="Full Name (for display)" style="width:100%; padding:10px; margin:10px 0; border-radius:5px; border:1px solid #ddd;">
+    <input type="password" placeholder="Password" style="width:100%; padding:10px; margin:10px 0; border-radius:5px; border:1px solid #ddd;">
+    <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="handleAuth('login')">Login</button>
+    <p style="margin-top:20px; font-size:0.9rem;">Don't have an account? <a href="#" onclick="toggleAuthMode('register')" style="color:#3498db;">Register here</a></p>
+</div>
+
+<div id="register-form" style="display:none;">
+    <h3>Create Account</h3>
+    <input type="text" id="reg-name" placeholder="Full Name" style="width:100%; padding:10px; margin:10px 0; border-radius:5px; border:1px solid #ddd;">
+    <input type="password" placeholder="Create Password" style="width:100%; padding:10px; margin:10px 0; border-radius:5px; border:1px solid #ddd;">
+    <button class="btn-primary" style="width:100%; margin-top:10px;" onclick="handleAuth('register')">Register</button>
+    <p style="margin-top:20px; font-size:0.9rem;">Already have an account? <a href="#" onclick="toggleAuthMode('login')" style="color:#3498db;">Login here</a></p>
+</div>
+    </div>
+</section>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        
+        <!-- Header -->
+        <header>
+            <div class="header-title">
+                <h2 id="page-title">Dashboard</h2>
+                <p id="status-text">System Online • Local Network Active</p>
+            </div>
+            <div class="header-actions">
+    
+
+        
+                <button class="btn-icon" title="Notifications" onclick="showNotification('System Update: Firmware v2.5.1 installed')"><i class="fa-solid fa-bell"></i></button>
+               <button class="btn-primary" onclick="openModal()">
+<i class="fa-solid fa-plus"></i> Add Device
+</button>
+<button class="btn-primary" onclick="openRoomModal()">
+    <i class="fa-solid fa-plus"></i> Add Room
+</button>
+         
+            </div>
+        </header>
+
+        <!-- DASHBOARD VIEW -->
+        <section id="dashboard" class="view-section active">
+            <!-- Quick Scenes -->
+            <div class="card scenes-card">
+                <h3>Scenes</h3>
+                <div class="scene-buttons">
+                    <button class="scene-btn active" onclick="activateScene('Good Morning')">Good Morning</button>
+                    <button class="scene-btn" onclick="activateScene('Movie Night')">Movie Night</button>
+                    <button class="scene-btn" onclick="activateScene('Away')">Away</button>
+                </div>
+            </div>
+
+            <!-- Device Grid -->
+            <div class="device-grid">
+                <!-- Light Device -->
+                <div class="device-card light-card" id="light-living">
+                    <div class="device-header">
+                        <i class="fa-solid fa-lightbulb"></i>
+                        <span>Living Room</span>
+                    </div>
+                    <div class="device-control">
+                        <div class="toggle-switch">
+                            <input type="checkbox" id="toggle-light" onchange="toggleDevice('light-living', this)">
+                            <label for="toggle-light"></label>
+                        </div>
+                        <div class="brightness-slider" id="slider-light">
+                            <input type="range" min="0" max="100" value="80" oninput="updateBrightness(this.value)">
+                        </div>
+                    </div>
+                    <div class="device-status">On • 80%</div>
+                </div>
+
+                <!-- Thermostat Device -->
+                <div class="device-card thermostat-card">
+    <div class="device-header">
+        <i class="fa-solid fa-temperature-half"></i>
+        <span>Thermostat</span>
+    </div>
+    <div class="device-control">
+        <div class="temp-display">
+            <span class="temp-val" id="current-temp">72°F</span>
+            <span class="temp-unit">Cooling</span>
+        </div>
+        <div class="temp-controls">
+            <button onclick="adjustTemp(-1)"><i class="fa-solid fa-minus"></i></button>
+            <button onclick="adjustTemp(1)"><i class="fa-solid fa-plus"></i></button>
+        </div>
+    </div>
+    <div class="device-status" id="target-temp">Target: 72°F</div>
+</div>
+
+                <!-- Lock Device -->
+                <div class="device-card lock-card">
+    <div class="device-header">
+        <i class="fa-solid fa-lock" id="front-door-icon"></i>
+        <span>Front Door</span>
+    </div>
+    <div class="device-control">
+        <button class="lock-btn" id="front-door-btn" onclick="toggleFrontDoorLock()">Unlock</button>
+    </div>
+    <div class="device-status" id="front-door-status">Locked</div>
+</div>
+
+                <!-- Camera Device -->
+                <div class="device-card camera-card" id="backyard-cam-card">
+    <div class="device-header">
+        <i class="fa-solid fa-video"></i>
+        <span>Backyard Cam</span>
+    </div>
+    <div class="device-control">
+        <div class="camera-feed-placeholder" id="backyard-feed">
+            <i class="fa-solid fa-eye-slash"></i> Feed Offline
+        </div>
+        <button class="btn-primary" style="width: 100%; margin-top: 10px;" onclick="toggleCamera('backyard')">
+            View Live Stream
+        </button>
+    </div>
+    <div class="device-status" id="backyard-cam-status">Motion Detected</div>
+</div>
+            </div>
+        </section>
+
+        <!-- AUTOMATION VIEW -->
+        <section id="automation" class="view-section">
+            <div class="card">
+                <h3>Automation Rules</h3>
+                <div class="rule-list">
+                    <div class="rule-item">
+                        <div class="rule-icon"><i class="fa-solid fa-sun"></i></div>
+                        <div class="rule-text">
+                            <strong>At Sunset</strong>
+                            <p>Turn on Living Room Lights</p>
+                        </div>
+                        <div class="rule-toggle"><input type="checkbox" checked></div>
+                    </div>
+                    <div class="rule-item">
+                        <div class="rule-icon"><i class="fa-solid fa-person-walking"></i></div>
+                        <div class="rule-text">
+                            <strong>If Motion Detected</strong>
+                            <p>Turn on Hallway Lights</p>
+                        </div>
+                        <div class="rule-toggle"><input type="checkbox" checked></div>
+                    </div>
+                </div>
+                <button class="btn-secondary" onclick="createNewRule()">Create New Rule</button>
+            </div>
+        </section>
+
+        <!-- ENERGY VIEW -->
+        <section id="energy" class="view-section">
+            <div class="energy-dashboard">
+                
+
+                <div class="energy-card">
+                    <h3>Current Usage</h3>
+                    <div class="big-stat">1.2 kW</div>
+                    <p>Real-time</p>
+                </div>
+                <div class="energy-card">
+                    <h3>Today's Cost</h3>
+                    <div class="big-stat">$2.45</div>
+                    <p>Estimated</p>
+                </div>
+                <div class="energy-card">
+                    <h3>Solar Production</h3>
+                    <div class="big-stat">4.5 kWh</div>
+                    <p>Generated</p>
+                </div>
+            </div>
+            <section id="energy" class="view-section">
+
+    <div class="energy-dashboard">
+
+        <div class="card">
+            <h3>Today's Usage</h3>
+            <p>24 kWh</p>
+        </div>
+
+        <div class="card">
+            <h3>Energy Usage</h3>
+            <canvas id="energyChart"></canvas>
+        </div>
+
+    </div>
+
+</section>
+
+        </div>
+    </div>
+
+            <div class="card">
+                <h3>Usage History</h3>
+                <div class="chart-placeholder">
+                    <!-- CSS Bar Chart Simulation -->
+                    <div class="bar" style="height: 40%"></div>
+                    <div class="bar" style="height: 60%"></div>
+                    <div class="bar" style="height: 30%"></div>
+                    <div class="bar" style="height: 80%"></div>
+                    <div class="bar" style="height: 50%"></div>
+                    <div class="bar" style="height: 90%"></div>
+                    <div class="bar" style="height: 45%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECURITY VIEW -->
+        <section id="security" class="view-section">
+            <div class="card">
+                <h3>System Status</h3>
+                 <div class="security-status">
+                    <div class="status-indicator green">
+                     <i class="fa-solid fa-check-circle"></i>
+                     <span>Armed (Home)</span>
+                </div>
+                <div class="status-indicator red">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <span>Water Leak Sensor (Basement)</span>
+                </div>
+            </div>
+        </section>
+        <!-- Living Room VIEW -->
+<section id="living-room" class="view-section">
+<h3>Living Room Appliances</h3>
+
+<div class="device-grid">
+
+<div class="device-card">
+<div class="device-header">
+<i class="fa-solid fa-tv"></i>
+<span>Smart TV</span>
+</div>
+
+<div class="device-control">
+<div class="toggle-switch">
+<input type="checkbox" id="living-tv" onchange="toggleDevice('living-tv', this)">
+<label for="living-tv"></label>
+</div>
+
+<div class="brightness-slider">
+<input type="range" min="0" max="100" value="50" oninput="updateSound(this.value)">
+</div>
+</div>
+
+<div class="device-status">On • 50%</div>
+</div>
+
+
+<div class="device-card">
+<div class="device-header">
+<i class="fa-solid fa-fan"></i>
+<span>Ceiling Fan</span>
+</div>
+
+<div class="device-control">
+<div class="toggle-switch">
+<input type="checkbox" id="living-fan">
+<label for="living-fan"></label>
+</div>
+
+<div class="brightness-slider">
+<input type="range" min="0" max="5" value="3">
+</div>
+</div>
+
+<div class="device-status">Speed • 3</div>
+</div>
+<div class="device-card">
+<div class="device-header">
+<i class="fa-solid fa-volume-high"></i>
+<span>Smart Speaker</span>
+</div>
+
+<div class="device-control">
+<div class="toggle-switch">
+<input type="checkbox" id="living-speaker">
+<label for="living-speaker"></label>
+</div>
+
+<div class="brightness-slider">
+<input type="range" min="0" max="100" value="40">
+</div>
+</div>
+
+<div class="device-status">Volume • 40%</div>
+</div>
+
+
+<div class="device-card">
+<div class="device-header">
+<i class="fa-solid fa-wind"></i>
+<span>Air Purifier</span>
+</div>
+
+<div class="device-control">
+<div class="toggle-switch">
+<input type="checkbox" id="living-purifier">
+<label for="living-purifier"></label>
+</div>
+
+<div class="brightness-slider">
+<input type="range" min="1" max="5" value="2">
+</div>
+</div>
+
+<div class="device-status">Speed • 2</div>
+</div>
+</div>
+</section>
+
+
+
+<!-- Bedroom VIEW -->
+<section id="bedroom" class="view-section">
+<h3>Bedroom Appliances</h3>
+
+<div class="device-grid">
+
+<div class="device-card">
+<div class="device-header">
+<i class="fa-solid fa-lightbulb"></i>
+<span>Bed Lamp</span>
+</div>
+
+<div class="device-control">
+<div class="toggle-switch">
+<input type="checkbox" id="bed-lamp">
+<label for="bed-lamp"></label>
+</div>
+
+<div class="brightness-slider">
+<input type="range" min="0" max="100" value="60">
+</div>
+</div>
+
+<div class="device-status">On • 60%</div>
+</div>
+
+
+<div class="device-card">
+<div class="device-header">
+<i class="fa-solid fa-wind"></i>
+<span>Air Conditioner</span>
+</div>
+
+<div class="device-control">
+<div class="toggle-switch">
+<input type="checkbox" id="bed-ac">
+<label for="bed-ac"></label>
+</div>
+
+<div class="brightness-slider">
+<input type="range" min="16" max="30" value="22">
+</div>
+</div>
+
+<div class="device-status">Cooling • 22°C</div>
+</div>
+<div class="device-card">
+<div class="device-header">
+<i class="fa-solid fa-window-maximize"></i>
+<span>Smart Curtain</span>
+</div>
+
+<div class="device-control">
+<div class="toggle-switch">
+<input type="checkbox" id="bed-curtain">
+<label for="bed-curtain"></label>
+</div>
+
+<div class="brightness-slider">
+<input type="range" min="0" max="100" value="50">
+</div>
+</div>
+
+<div class="device-status">Open • 50%</div>
+</div>
+
+
+<div class="device-card">
+<div class="device-header">
+<i class="fa-solid fa-droplet"></i>
+<span>Humidifier</span>
+</div>
+
+<div class="device-control">
+<div class="toggle-switch">
+<input type="checkbox" id="bed-humidifier">
+<label for="bed-humidifier"></label>
+</div>
+
+<div class="brightness-slider">
+<input type="range" min="0" max="100" value="40">
+</div>
+</div>
+
+<div class="device-status">Humidity • 40%</div>
+</div>
+</div>
+</section>
+
+
+
+<!-- Kitchen VIEW -->
+<section id="kitchen" class="view-section">
+<h3>Kitchen Appliances</h3>
+
+<div class="device-grid">
+
+<div class="device-card">
+<div class="device-header">
+<i class="fa-solid fa-fire-burner"></i>
+<span>Smart Stove</span>
+</div>
+
+<div class="device-control">
+<div class="toggle-switch">
+<input type="checkbox" id="kitchen-stove">
+<label for="kitchen-stove"></label>
+</div>
+
+<div class="brightness-slider">
+<input type="range" min="0" max="10" value="4">
+</div>
+</div>
+
+<div class="device-status">Heat Level • 4</div>
+</div>
+
+
+<div class="device-card">
+<div class="device-header">
+<i class="fa-solid fa-blender"></i>
+<span>Blender</span>
+</div>
+
+<div class="device-control">
+<div class="toggle-switch">
+<input type="checkbox" id="kitchen-blender">
+<label for="kitchen-blender"></label>
+</div>
+</div>
+
+<div class="device-status">Off</div>
+</div>
+
+
+<div class="device-card refrigerator-card">
+    <div class="device-header">
+        <i class="fa-solid fa-snowflake"></i>
+        <span>Refrigerator</span>
+    </div>
+    
+    <div class="device-control">
+        <div class="temp-display">
+            <span class="temp-val" id="refrigerator-temp">3°C</span>
+            <span class="temp-unit">Cooling</span>
+        </div>
+
+        <div class="brightness-slider">
+            <input type="range" min="1" max="7" value="3" 
+                   oninput="updateFridgeTemp('refrigerator', this.value)">
+        </div>
+
+        <button class="btn-primary" 
+                style="width: 100%; margin-top: 15px; background: #3498db;" 
+                onclick="toggleSuperCool('refrigerator')">
+            Super Cool
+        </button>
+    </div>
+
+    <div class="device-status" id="refrigerator-status">Optimal Temp</div>
+</div>
+
+<div class="device-card">
+    <div class="device-header">
+        <i class="fa-solid fa-microchip"></i>
+        <span>Microwave</span>
+    </div>
+
+    <div class="device-control">
+        <div id="mw-timer-display" style="font-size: 1.8rem; font-weight: bold; text-align: center; color: #e67e22; font-family: monospace; margin-bottom: 10px;">
+            00:00
+        </div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 10px;">
+            <button class="btn-primary" style="flex: 1; padding: 5px; background: #95a5a6;" onclick="addMicrowaveTime(30)">+30s</button>
+            <button class="btn-primary" id="mw-start-btn" style="flex: 1; padding: 5px; background: #e67e22;" onclick="toggleMicrowave()">Start</button>
+        </div>
+
+        <div class="toggle-switch">
+            <input type="checkbox" id="kitchen-microwave" onchange="resetMicrowave()">
+            <label for="kitchen-microwave"></label>
+        </div>
+    </div>
+
+    <div class="device-status" id="mw-status">Ready • Power 5</div>
+</div>
+
+
+<div class="device-card">
+<div class="device-header">
+<i class="fa-solid fa-sink"></i>
+<span>Dishwasher</span>
+</div>
+
+<div class="device-control">
+<div class="toggle-switch">
+<input type="checkbox" id="kitchen-dishwasher">
+<label for="kitchen-dishwasher"></label>
+</div>
+</div>
+
+<div class="device-status">Running</div>
+</div>
+</div>
+</section>
+
+
+
+<!-- Bathroom VIEW -->
+<section id="bathroom" class="view-section">
+<h3>Bathroom Appliances</h3>
+
+<div class="device-grid">
+
+<div class="device-card">
+<div class="device-header">
+<i class="fa-solid fa-lightbulb"></i>
+<span>Mirror Light</span>
+</div>
+
+<div class="device-control">
+<div class="toggle-switch">
+<input type="checkbox" id="bath-light">
+<label for="bath-light"></label>
+</div>
+
+<div class="brightness-slider">
+<input type="range" min="0" max="100" value="70">
+</div>
+</div>
+
+<div class="device-status">On • 70%</div>
+</div>
+
+
+<div class="device-card">
+<div class="device-header">
+<i class="fa-solid fa-water"></i>
+<span>Water Heater</span>
+</div>
+
+<div class="device-control">
+<div class="toggle-switch">
+<input type="checkbox" id="bath-heater">
+<label for="bath-heater"></label>
+</div>
+</div>
+
+<div class="device-status">Heating</div>
+</div>
+<div class="device-card">
+<div class="device-header">
+<i class="fa-solid fa-fan"></i>
+<span>Exhaust Fan</span>
+</div>
+
+<div class="device-control">
+<div class="toggle-switch">
+<input type="checkbox" id="bath-fan">
+<label for="bath-fan"></label>
+</div>
+
+<div class="brightness-slider">
+<input type="range" min="1" max="5" value="2">
+</div>
+</div>
+
+<div class="device-status">Speed • 2</div>
+</div>
+
+
+<div class="device-card">
+<div class="device-header">
+<i class="fa-solid fa-weight-scale"></i>
+<span>Smart Scale</span>
+</div>
+
+<div class="device-status">Last Reading • 70kg</div>
+</div>
+<div class="device-card">
+<div class="device-header">
+<i class="fa-solid fa-shirt"></i>
+<span>Washing Machine</span>
+</div>
+
+<div class="device-control">
+
+<div class="toggle-switch">
+<input type="checkbox" id="bath-washer">
+<label for="bath-washer"></label>
+</div>
+
+<div class="brightness-slider">
+<input type="range" min="0" max="60" value="30">
+</div>
+
+</div>
+
+<div class="device-status">Cycle • 30 min</div>
+</div>
+</div>
+</section>
+
+
+
+<!-- Garage VIEW -->
+<section id="garage" class="view-section">
+<h3>Garage Appliances</h3>
+
+<div class="device-grid">
+
+<div class="device-card">
+    <div class="device-header">
+        <i class="fa-solid fa-door-open"></i>
+        <span>Garage Door</span>
+    </div>
+    <button class="lock-btn" id="garage-door-btn" onclick="operateGarageDoor()">Open</button>
+    <div class="device-status" id="garage-door-status">Closed</div>
+</div>
+
+<div class="device-card ev-card">
+    <div class="device-header">
+        <i class="fa-solid fa-bolt"></i>
+        <span>EV Charger</span>
+    </div>
+    <div class="device-control">
+        <div class="toggle-switch">
+            <input type="checkbox" id="ev-toggle" onchange="toggleDevice('ev-toggle', this)">
+            <label for="ev-toggle"></label>
+        </div>
+        <div id="ev-timer-text" style="font-size: 0.85rem; margin-top: 8px; color: #3498db;">
+            Timer: Stopped
+        </div>
+        <button class="btn-primary" style="width: 100%; margin-top: 10px;" onclick="startEVTimer(120)">
+            Quick Charge (2h)
+        </button>
+    </div>
+    <div class="device-status" id="ev-status">Ready to Charge</div>
+</div>
+<div class="device-card camera-card" id="garage-cam-card">
+    <div class="device-header">
+        <i class="fa-solid fa-video"></i>
+        <span>Garage Camera</span>
+    </div>
+    <div class="device-control">
+        <div class="camera-feed-placeholder" id="garage-feed">
+            <i class="fa-solid fa-eye-slash"></i> Feed Offline
+        </div>
+        <button class="btn-primary" style="width: 100%; margin-top: 10px;" onclick="toggleCamera('garage')">
+            View Live Stream
+        </button>
+    </div>
+    <div class="device-status" id="garage-cam-status">Online</div>
+</div>
+
+
+<div class="device-card">
+<div class="device-header">
+<i class="fa-solid fa-gauge-high"></i>
+<span>Air Compressor</span>
+</div>
+
+<div class="device-control">
+<div class="toggle-switch">
+<input type="checkbox" id="garage-compressor">
+<label for="garage-compressor"></label>
+</div>
+</div>
+
+<div class="device-status">Off</div>
+</div>
+
+</div>
+</section>
+
+
+    </main>
+
+    <script src="script.js"></script>
+    
+</body>
+</html>
